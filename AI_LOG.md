@@ -10,8 +10,8 @@
 
 ## 失败与修复
 
-在未修改`src/resources.py`的情况下运行自拟测试，测试在CALL-A首次调用`ResourcePool.acquire()`时失败。实际异常为`NotImplementedError: 请完成实验四任务`，说明教师提供的资源申请函数仍处于未实现状态。当前只确认了失败原因并提交测试，下一阶段才会实现原子检查、统一写入和按呼叫释放逻辑。
+在未修改`src/resources.py`时运行自拟测试，CALL-A首次调用`ResourcePool.acquire()`便触发`NotImplementedError: 请完成实验四任务`，结果为`1 failed`。修复时先将资源键转换为列表并检查重复键，再使用第一遍循环检查所有资源冲突，只有全部检查成功后才在第二遍统一写入。释放时先收集属于指定呼叫的资源键，再逐项删除，避免遍历字典时直接修改字典。
 
 ## 验证证据
 
-实际执行命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_resource_atomicity.py -q`。终端结果为`1 failed in 0.20s`，失败用例是`test_atomic_acquire_conflict_keeps_original_owners`，异常定位到`src/resources.py`中的`acquire()`。失败测试已通过提交`593c85f`保存，提交信息为“test: 添加资源原子申请失败用例”。
+红灯命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_resource_atomicity.py -q`，结果是`1 failed in 0.20s`，失败测试提交为`593c85f`。实现后再次执行完全相同的命令，结果为`1 passed in 0.03s`；随后执行`.\.venv\Scripts\python.exe -m pytest grading/test_resources.py -q`，教师6项资源测试全部通过，结果为`6 passed in 0.04s`。资源池实现提交为`b89a4f5`。
