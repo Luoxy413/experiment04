@@ -6,12 +6,12 @@
 
 ## 建议与决策
 
-根据资源池“先检查全部资源，再一次性写入”的接口约束，第一项TDD选择验证资源申请的原子性。测试让CALL-A先占用用户和中继，再让CALL-B同时申请空闲用户、已占用中继和另一个空闲用户。决定使用申请前资源表副本进行整体比较，避免只检查返回值而遗漏部分资源被错误写入的问题。
+第一项TDD选择资源申请原子性，使用申请前资源表副本验证失败申请不会遗留占用。号码分析没有使用`isdigit()`，而是逐字符限制ASCII数字，避免全角数字被错误接受；路由从传入配置中动态选择最长前缀。话单统计使用`answer_ms is not None`判断应答，避免把0毫秒应答误判为未应答。第二项TDD选择旧DIAL定时器事件，检查事件到达后呼叫状态、资源归属和话单均保持不变。
 
 ## 失败与修复
 
-在未修改`src/resources.py`时运行自拟测试，CALL-A首次调用`ResourcePool.acquire()`便触发`NotImplementedError: 请完成实验四任务`，结果为`1 failed`。修复时先将资源键转换为列表并检查重复键，再使用第一遍循环检查所有资源冲突，只有全部检查成功后才在第二遍统一写入。释放时先收集属于指定呼叫的资源键，再逐项删除，避免遍历字典时直接修改字典。
+第一项测试最初因`ResourcePool.acquire()`抛出`NotImplementedError`而失败，随后采用先检查全部资源、再统一写入的两遍式逻辑完成修复。第二项测试在运行到0毫秒`OFFHOOK`事件时失败，调用链为`Kernel.run()`进入`Project.handle()`，实际异常是`NotImplementedError: 请完成实验四任务`。当前只保存了失败测试与证据，尚未实现Project，不记录虚假修复结果。
 
 ## 验证证据
 
-红灯命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_resource_atomicity.py -q`，结果是`1 failed in 0.20s`，失败测试提交为`593c85f`。实现后再次执行完全相同的命令，结果为`1 passed in 0.03s`；随后执行`.\.venv\Scripts\python.exe -m pytest grading/test_resources.py -q`，教师6项资源测试全部通过，结果为`6 passed in 0.04s`。资源池实现提交为`b89a4f5`。
+资源池红灯命令结果为`1 failed in 0.20s`，失败测试提交为`593c85f`；实现后相同测试为`1 passed in 0.03s`，教师资源测试为`6 passed in 0.04s`，实现提交为`b89a4f5`。路由测试为`6 passed`，相关模块回归为`13 passed`；话单测试为`6 passed`，当前模块回归为`19 passed`。第二项红灯命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_stale_timer.py -q`，结果为`1 failed in 0.21s`，失败测试提交为`873443a`。
