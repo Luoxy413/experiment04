@@ -10,8 +10,8 @@
 
 ## 失败与修复
 
-第一项测试最初因`ResourcePool.acquire()`抛出`NotImplementedError`而失败，随后采用先检查全部资源、再统一写入的两遍式逻辑完成修复。第二项测试在运行到0毫秒`OFFHOOK`事件时失败，调用链为`Kernel.run()`进入`Project.handle()`，实际异常是`NotImplementedError: 请完成实验四任务`。当前只保存了失败测试与证据，尚未实现Project，不记录虚假修复结果。
+第一项测试最初因`ResourcePool.acquire()`未实现而失败，随后采用先检查全部资源、再统一写入的两遍式逻辑完成修复。第二项测试最初在0毫秒`OFFHOOK`事件进入`Project.handle()`时触发`NotImplementedError`。修复时按照COLLECTING、RINGING、CONNECTED和ENDED状态实现事件处理，并在TIMEOUT处理中同时核对call_id、token、timer_kind和当前状态，旧token或类型不匹配的事件直接返回，不释放资源、不改变状态，也不生成话单。
 
 ## 验证证据
 
-资源池红灯命令结果为`1 failed in 0.20s`，失败测试提交为`593c85f`；实现后相同测试为`1 passed in 0.03s`，教师资源测试为`6 passed in 0.04s`，实现提交为`b89a4f5`。路由测试为`6 passed`，相关模块回归为`13 passed`；话单测试为`6 passed`，当前模块回归为`19 passed`。第二项红灯命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_stale_timer.py -q`，结果为`1 failed in 0.21s`，失败测试提交为`873443a`。
+第一项资源测试由`1 failed in 0.20s`变为`1 passed in 0.03s`，教师资源测试为`6 passed in 0.04s`，失败与通过提交分别为`593c85f`和`b89a4f5`。路由测试为`6 passed`，话单测试为`6 passed`。第二项命令为`.\.venv\Scripts\python.exe -m pytest student_tests/test_stale_timer.py -q`，结果由`1 failed in 0.21s`变为`1 passed in 0.08s`；教师整机测试为`20 passed in 0.88s`，当前功能回归为`40 passed in 0.22s`。第二项失败测试提交为`873443a`，整机实现提交为`69c8846`。
